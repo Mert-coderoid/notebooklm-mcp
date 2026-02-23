@@ -205,6 +205,9 @@ export class SharedContextManager {
         '--disable-infobars',
         '--disable-sync',
         '--log-level=3',
+        // Force English locale in Chrome
+        '--lang=en-US',
+        '--accept-lang=en-US,en',
       ],
     };
 

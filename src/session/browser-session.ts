@@ -72,6 +72,11 @@ export class BrowserSession {
     this.sharedContextManager = sharedContextManager;
     this.authManager = authManager;
     this.notebookUrl = notebookUrl;
+    // Force English UI via hl=en parameter
+    if (this.notebookUrl && !this.notebookUrl.includes('hl=')) {
+      const sep = this.notebookUrl.includes('?') ? '&' : '?';
+      this.notebookUrl = this.notebookUrl + sep + 'hl=en';
+    }
     this.overrideHeadless = overrideHeadless;
     this.createdAt = Date.now();
     this.lastActivity = Date.now();
@@ -643,6 +648,33 @@ export class BrowserSession {
 
       // Ensure sources are selected before asking
       await this.ensureSourcesSelected();
+
+      // Dismiss any open overlay/modal that might block the chat input
+      try {
+        const overlay = await page.$('.cdk-overlay-backdrop');
+        if (overlay) {
+          log.warning('  ⚠️  Found open overlay/modal - dismissing it...');
+          // Try pressing Escape to close any dialog
+          await page.keyboard.press('Escape');
+          await new Promise((r) => setTimeout(r, 1000));
+          // If still there, try clicking the backdrop
+          const stillThere = await page.$('.cdk-overlay-backdrop');
+          if (stillThere) {
+            await stillThere.click({ force: true });
+            await new Promise((r) => setTimeout(r, 1000));
+          }
+          // Final check
+          const finalCheck = await page.$('.cdk-overlay-backdrop');
+          if (finalCheck) {
+            log.warning('  ⚠️  Overlay still present after dismiss attempts, continuing anyway...');
+          } else {
+            log.success('  ✅ Overlay dismissed successfully');
+          }
+        }
+      } catch (overlayErr: unknown) {
+        const msg = overlayErr instanceof Error ? overlayErr.message : String(overlayErr);
+        log.warning(`  ⚠️  Error dismissing overlay: ${msg}`);
+      }
 
       // Check for rate limit BEFORE trying to submit a question
       log.info(`  🔍 Checking for rate limit before asking...`);

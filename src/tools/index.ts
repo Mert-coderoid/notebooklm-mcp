@@ -2968,7 +2968,7 @@ export class ToolHandlers {
         log.info('  📄 Navigating to NotebookLM homepage...');
 
         // Navigate to NotebookLM homepage
-        await page.goto('https://notebooklm.google.com/', {
+        await page.goto('https://notebooklm.google.com/?hl=en', {
           waitUntil: 'domcontentloaded',
           timeout: 60000,
         });
@@ -3175,7 +3175,7 @@ export class ToolHandlers {
 
           try {
             // Navigate to homepage
-            await page.goto('https://notebooklm.google.com/', {
+            await page.goto('https://notebooklm.google.com/?hl=en', {
               waitUntil: 'domcontentloaded',
               timeout: 30000,
             });
@@ -3327,19 +3327,22 @@ export class ToolHandlers {
         log.info('  📄 Navigating to NotebookLM homepage...');
 
         // Navigate to NotebookLM homepage
-        await page.goto('https://notebooklm.google.com/', {
-          waitUntil: 'networkidle',
-          timeout: 30000,
+        await page.goto('https://notebooklm.google.com/?hl=en', {
+          waitUntil: 'domcontentloaded',
+          timeout: 60000,
         });
         await randomDelay(1500, 2500);
 
         await sendProgress?.('Clicking create button...', 2, 5);
         log.info('  🖱️  Looking for Create notebook button...');
 
-        // Look for "Create" or "Créer" button
+        // Look for "Create" button (multi-language support)
         const createButtonSelectors = [
           'button:has-text("Create")',
           'button:has-text("Créer")',
+          'button:has-text("Yeni oluştur")',
+          'button:has-text("Oluştur")',
+          'button:has-text("Yeni")',
           'button:has-text("New notebook")',
           'button:has-text("Nouveau")',
           '[aria-label*="Create"]',
@@ -3368,7 +3371,7 @@ export class ToolHandlers {
           const allButtons = await page.locator('button').all();
           for (const btn of allButtons) {
             const text = await btn.textContent();
-            if (text && (text.includes('Create') || text.includes('Créer') || text.includes('+'))) {
+            if (text && (text.includes('Create') || text.includes('Créer') || text.includes('Yeni') || text.includes('Oluştur') || text.includes('+'))) {
               await btn.click();
               clicked = true;
               log.success(`  ✅ Clicked button with text: ${text}`);

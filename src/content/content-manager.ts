@@ -1039,7 +1039,7 @@ export class ContentManager {
   ): Promise<SourceUploadResult> {
     log.info(`  ⏳ Waiting for source processing: ${sourceName}`);
 
-    const timeout = 90000; // 1.5 minutes (sources can take time)
+    const timeout = 300000; // 5 minutes (YouTube videos need more time)
     const startTime = Date.now();
 
     // First, wait a bit for the dialog to close (indicates upload started)
